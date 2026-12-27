@@ -14,6 +14,7 @@ Thanks for using Facematch. If you need help, please check the documentation fir
 
 Please include:
 
+- The Facematch version or commit you ran.
 - A short summary of the problem and what you expected to happen.
 - Steps to reproduce it, using empty files or synthetic fixtures only.
 - The exact command you ran, with private paths, bucket names and credentials removed.
