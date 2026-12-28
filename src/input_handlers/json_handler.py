@@ -10,12 +10,27 @@ from src.core.data_structures import Applicant, Document
 
 load_dotenv()
 
+class JsonInputError(ValueError):
+    """Raised when a JSON input file is structurally invalid for processing."""
+
 class JsonInputHandler(BaseInputHandler):
     def __init__(self, json_path: str):
         self.json_path = json_path
-        with open(json_path, 'r') as f:
-            self.data = json.load(f)
-        
+        try:
+            with open(json_path, 'r', encoding='utf-8') as f:
+                data = json.load(f)
+        except OSError as exc:
+            raise JsonInputError("Input file could not be read") from exc
+        except UnicodeDecodeError as exc:
+            raise JsonInputError("Input file must be UTF-8 encoded JSON") from exc
+        except json.JSONDecodeError as exc:
+            raise JsonInputError(f"Invalid JSON at line {exc.lineno}, column {exc.colno}") from exc
+        except (RecursionError, MemoryError) as exc:
+            raise JsonInputError("JSON input is too large or deeply nested") from exc
+        if not isinstance(data, dict):
+            raise JsonInputError("JSON input must be a JSON object")
+        self.data = data
+
         self.s3_client = self._init_s3_client()
         # Create dataset folder structure
         self.base_dir = os.path.dirname(json_path)
